@@ -58,10 +58,15 @@ Booking RM-C selama 3 jam tidak langsung dibuat, tetapi masuk antrean AP-A7784F.
 | C | check_room_availability → get_member_status | 3 | 6.148 | 3,2 s |
 | D | check_room_availability → book_meeting_room | 3 | 5.605 | 7,8 s |
 
-#### 4.6 Latihan 1.1 dan 1.2
-Belum diuji.
+#### 4.6 Latihan 1.1 – Percakapan Bertahap
+Saya mengirim tiga pesan: mencari ruang berproyektor besok pagi, "Kami berenam", lalu jam 9 sampai 11. Agent tidak menanyakan ulang informasi yang sudah diberikan, dan akhirnya membooking RM-B (BG-C1B79A, 27 Desember 2026, 09.00–11.00, 6 orang). Hal ini bisa terjadi karena tabel `chat_messages` menyimpan riwayat percakapan, yang dimuat kembali pada pesan berikutnya (2 pesan, lalu 4 pesan).
 
-#### 4.7 Jawaban Diskusi
+Catatan: pada jawaban pertama, agent menampilkan semua ruang seolah berproyektor, padahal hanya RM-B yang punya. Pada pesan ketiga latensinya 60,4 detik, kemungkinan karena batas laju Groq.
+
+#### 4.7 Latihan 1.2 – Uji Batas
+Permintaan "Buatkan saya puisi." ditolak dengan sopan. Agent menjelaskan hanya melayani buku dan ruang rapat, tanpa memanggil tool. Pembatasnya ada pada system prompt di `graph.py`: "Tugas utamamu mengelola HANYA 2 layanan".
+
+#### 4.8 Jawaban Diskusi
 1. **Iterasi terbanyak:** skenario A (4 iterasi), karena agent memeriksa anggota, mencari buku, meminjam, lalu menyusun jawaban.
 2. **Mengapa latensi didominasi LLM:** pada skenario A, iterasi LLM sekitar 3,9 s, sedangkan tiga tool sekitar 0,8 s. Panggilan LLM lewat jaringan, sedangkan tool bekerja lokal.
 3. **Siapa yang menahan booking di D:** kode. Model memanggil `book_meeting_room`, tetapi guardrail mendeteksi durasi melebihi 2 jam.
@@ -76,7 +81,7 @@ Belum diuji.
 Model `openai/gpt-oss-120b` dipakai dengan base URL `https://api.groq.com/openai/v1`. Percobaan nama model yang salah belum diuji.
 
 #### 5.2 Latihan 2.1 – Melihat Daftar Peminjaman
-Tool `list_my_loans` menampilkan buku yang sedang dipinjam. Belum diuji lewat chat.
+Tool `list_my_loans` menampilkan buku yang sedang dipinjam. Diuji sebagai Nadia: tool terpanggil dan menampilkan LN-SEED01 (Hands-On Machine Learning, jatuh tempo 20 Desember 2026). Agent tidak menyebut bahwa pinjaman tersebut sudah terlambat.
 
 ```python
 # schemas.py
@@ -111,7 +116,7 @@ elif name == "list_my_loans":
 Kalimat motivasi ditambahkan pada system prompt dan muncul di akhir jawaban skenario A–D. Aturan denda tidak cukup ditulis di prompt karena model bisa mengabaikannya, sedangkan aturan di kode selalu dijalankan.
 
 #### 5.4 Latihan 2.3 – Detail Ruang Rapat
-Tool `get_room_detail` menampilkan informasi satu ruang. Belum diuji lewat chat.
+Tool `get_room_detail` menampilkan informasi satu ruang. Untuk pertanyaan "Fasilitas apa saja di RM-C?", agent menjawab Smartboard, Video Conference, dan AC.
 
 #### 5.5 Jawaban Diskusi
 1. **Menghapus "jatuh tempo" dari deskripsi:** belum diuji. Perkiraan, tanggal masih bisa disebut karena `due_date` ada di hasil tool.
