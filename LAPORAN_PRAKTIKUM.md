@@ -162,3 +162,4 @@ Dari Praktikum 1 saya melihat cara agent memilih tool secara bertahap. Praktikum
 ### 9. Dokumentasi
 
 Screenshot hasil pengerjaan disimpan pada folder `docs/Dokumentasi/`, dibagi berdasarkan praktikum dan latihan.
+
